@@ -1,4 +1,5 @@
 const brand=new Path2D('M1 83 L32 30 Q34 27 36 30 L66 79 H90 V50 H56 L53 46 H95 V89 H59 L34 44 L15 80 H41 L49 89 H4 Q-2 89 1 83 Z M56 44 H94 V32 H92 C92 22 88 15 78 10 V4 H76 V0 H73 V4 H71 V10 C60 16 58 23 58 32 H56 Z M59 49 H63 V61 L59 55 Z M67 49 H71 V77 H67 Z M75 49 H79 V77 H75 Z M83 49 H87 V77 H83 Z');
+const fitted=new Map();
 function letter(p,photo,o,seconds=6,still=false){
  const W=p.canvas.width,H=p.canvas.height,k=H/W,compact=k<1.51;
  const w=photo.videoWidth||photo.naturalWidth||photo.width,h=photo.videoHeight||photo.naturalHeight||photo.height;
@@ -28,31 +29,42 @@ function letter(p,photo,o,seconds=6,still=false){
  p.shadowColor='#06040cb0';p.shadowBlur=5;p.shadowOffsetY=2;
  p.fillText(s,360,y+17*(1-a),max);
  }
- function fit(s,initial,limit,maxLines){
- let n=initial,rows=[];
- if(!s)return {rows,n};
- do{
- font(n);rows=[''];
+ function wrap(s,limit){
+ const rows=[''];
  for(const word of s.split(' ')){
  const j=rows.length-1,candidate=(rows[j]+' '+word).trim();
  if(rows[j]&&p.measureText(candidate).width>limit)rows.push(word);else rows[j]=candidate
  }
+ return rows
+ }
+ function fit(s,initial,limit,maxLines,italic=false){
+ const ready=document.fonts.check('60px Card')&&document.fonts.check('italic 60px Card'),id=[s,initial,limit,maxLines].join('|');
+ if(ready&&fitted.has(id))return fitted.get(id);
+ let n=initial,rows=[];
+ if(!s)return {rows,n};
+ do{
+ font(n,italic);rows=wrap(s,limit);
  if(rows.length<=maxLines&&rows.every(a=>p.measureText(a).width<=limit))break;
  n-=2
  }while(n>25);
  if(rows.length>maxLines)rows=[...rows.slice(0,maxLines-1),rows.slice(maxLines-1).join(' ')];
- return {rows,n}
+ // Even out the lines so no word is left on its own.
+ else for(let l=limit-10;l>200&&rows.length>1;l-=10){const next=wrap(s,l);if(next.length>rows.length||next.some(r=>p.measureText(r).width>l))break;rows=next}
+ const result={rows,n};
+ if(ready){if(fitted.size>60)fitted.clear();fitted.set(id,result)}
+ return result
  }
  const ivory='#fff9ee',gold='#ffe1a2';
- let note=fit(o.note,compact?32:36,630,compact?2:3),who=fit(o.who?'For '+o.who:'',compact?45:50,625,2);
+ let note=fit(o.note,compact?29:34,620,5),who=fit(addressee(o),compact?42:47,630,2,true),hi=hello(o);
  let foot=height-(compact?43:tall?104:75),y=foot;
- let lineH=note.n*1.14;
+ let lineH=note.n*1.18;
  let fSize=compact?29:35;
  y-=note.rows.length?fSize+(compact?17:34):0;
  const notesEnd=y; y-=Math.max(0,note.rows.length-1)*lineH;
- if(who.rows.length)y-=who.n*.85+(compact?14:20);
- let addressed=y;y-=(Math.max(who.rows.length-1,0))*who.n;
- let titleEnd=y-(who.rows.length?who.n:note.rows.length?note.n:fSize)-(compact?19:/greet/.test(o.g)?52:30);
+ const hiAt=y-lineH-(compact?3:7);if(hi)y=hiAt;
+ if(who.rows.length)y-=(note.rows.length?note.n:fSize)*.8+(compact?17:30);
+ let addressed=y;y-=(Math.max(who.rows.length-1,0))*who.n*1.05;
+ let titleEnd=y-(who.rows.length?who.n:note.rows.length?note.n:fSize)-(compact?(who.rows.length?19:26):/greet/.test(o.g)?52:30);
  if(compact){
  const full=o.g;let n=87;
  for(;n>54;n--){font(n);if(p.measureText(full).width<=638)break}
@@ -63,7 +75,8 @@ function letter(p,photo,o,seconds=6,still=false){
  text(first,titleEnd-(large?122:100),large?108:90,ivory,.74);
  text(second,titleEnd,large?152:123,gold,.9,true)
  }
- who.rows.forEach((l,i)=>text(l,addressed-(who.rows.length-1-i)*who.n,who.n,compact?gold:ivory,1.12,true));
+ who.rows.forEach((l,i)=>text(l,addressed-(who.rows.length-1-i)*who.n*1.05,who.n,gold,1.12,true));
+ text(hi,hiAt,note.n,ivory,1.26);
  note.rows.forEach((l,i)=>text(l,notesEnd-(note.rows.length-1-i)*lineH,note.n,ivory,1.26));
  // Society mark sits beside the signature.
  const ink=who.rows.length||note.rows.length?'#f1dcbd':ivory,mh=fSize*.96,mw=mh*96/90,gap=fSize*.36;

@@ -74,10 +74,10 @@ function base64(data){
 }
 function email(o,bytes){
  const encode=s=>base64(new TextEncoder().encode(s)),wrap=s=>s.match(/.{1,76}/g).join('\r\n');
- const plain=o.g+(o.who?', '+o.who:'')+'!',txt=[plain,o.note,o.from].filter(Boolean).join('\r\n\r\n');
+ const plain=o.g+(o.who?', '+o.who:'')+'!',txt=[plain,hello(o),o.note,o.from].filter(Boolean).join('\r\n\r\n');
  const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  let blocks=[''];for(let ch of plain){if(encode(blocks.at(-1)+ch).length>52)blocks.push('');blocks[blocks.length-1]+=ch}
  const header=blocks.map(x=>'=?UTF-8?B?'+encode(x)+'?=').join('\r\n ');
- const html='<!doctype html><html><body style="margin:0;padding:12px"><table role="presentation" align="center" width="100%" style="max-width:540px"><tr><td align="center"><img src="cid:winter-card@local.invalid" width="540" style="width:100%;max-width:540px;height:auto;display:block" alt="'+esc([plain,o.note,o.from].filter(Boolean).join(' '))+'"></td></tr></table></body></html>';
+ const html='<!doctype html><html><body style="margin:0;padding:12px"><table role="presentation" align="center" width="100%" style="max-width:540px"><tr><td align="center"><img src="cid:winter-card@local.invalid" width="540" style="width:100%;max-width:540px;height:auto;display:block" alt="'+esc([plain,addressee(o),hello(o),o.note,o.from].filter(Boolean).join(' '))+'"></td></tr></table></body></html>';
  return ['X-Unsent: 1','Subject: '+header,'Date: '+new Date().toUTCString(),'MIME-Version: 1.0','Content-Type: multipart/alternative; boundary="ucl-card-alt"','','--ucl-card-alt','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(encode(txt)),'--ucl-card-alt','Content-Type: multipart/related; boundary="ucl-card-parts"','','--ucl-card-parts','Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(encode(html)),'--ucl-card-parts','Content-Type: image/gif; name="Winter.gif"','Content-Transfer-Encoding: base64','Content-ID: <winter-card@local.invalid>','Content-Disposition: inline; filename="Winter.gif"','',wrap(base64(bytes)),'--ucl-card-parts--','--ucl-card-alt--',''].join('\r\n')
 }

@@ -4,10 +4,14 @@ members:['Members','Thanks for being part of UCL AI Society. See you next term!'
 crew:['Committee','Thanks for all the work that nobody sees. It means a lot.'],
 builders:['AgentVerse','Thanks for building with us at AgentVerse. Enjoy the break!'],
 speaker:['Speakers','Thank you for making time for our students this year.'],
-partner:['Partners','Thank you for supporting our students. Warm wishes to your team.'],
+partner:['Partners','It’s been great working with you. Merry Christmas and a happy new year. Looking forward to working with you soon!'],
 friend:['Friends','So glad we met. Let’s catch up in January.']
 };
 const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
+const signature='Yash, President, UCL AI Society';
+// "To Priya and team at Acme", then "Hi Priya," above the message.
+const addressee=o=>o.who?'To '+o.who+(o.org?' and team at '+o.org:''):o.org?'To the team at '+o.org:'';
+const hello=o=>!o.note?'':o.who?'Hi '+o.who+',':o.org?'Hi team,':'';
 const looks=['paper','tree','quad','frost'];
 const clean=(s,n)=>Array.from((s||'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()).slice(0,n).join('');
 function params(url){

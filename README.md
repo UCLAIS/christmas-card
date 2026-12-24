@@ -1,6 +1,6 @@
 # UCL AI Society Christmas cards
 
-A mobile card editor with seven winter scenes. Personalise the name, message and signature, then copy the recipient link or export an image, video, animated GIF or email draft.
+A mobile card editor with seven winter scenes. Personalise the name, company, message and signature, then copy the recipient link or export an image, video, animated GIF or email draft.
 
 ## Run locally
 
