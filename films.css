@@ -97,3 +97,14 @@ summary{padding:16px 0;font-size:15px}
 @media(max-width:360px){.controls{padding:15px 12px}.actions{font-size:15px}.tools button{font-size:13px;padding:0 13px}h2{font-size:32px}}
 @media(max-height:530px) and (orientation:landscape){#editor{display:grid;grid-template-columns:42fr 58fr}.hero{height:100svh;min-height:340px}.portrait{width:100%}.controls{padding:14px}.actions{font-size:14px}header{margin-bottom:10px}h1,footer{display:none}.message{min-height:44px}.tools button{font-size:13px;padding:0 10px}.tools{padding:10px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .21s both}@keyframes up{from{transform:translateY(15px);opacity:0}}}
+
+#cinema{background:#100d24;overflow:hidden;isolation:isolate}
+.receive body{background:#100d24}
+@media(min-width:601px){
+ #cinema:before{content:"";position:absolute;inset:-60px;z-index:-1;background:linear-gradient(#110e2a5c,#0b0824b8),var(--still) center/cover;filter:blur(38px)}
+ #screen{border-radius:6px;box-shadow:0 24px 90px #05031480;max-height:94dvh;max-width:52.9dvh}
+}
+.hint{margin:0 0 9px;font-size:15px;font-weight:700}
+#audience{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#audience button{min-height:44px;padding:0 14px;border:1px solid #cac4d1;border-radius:22px;background:white;font-size:15px}
+#audience button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
