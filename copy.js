@@ -8,7 +8,7 @@ partner:['Partners','It’s been great working with you. Merry Christmas and a h
 friend:['Friends','So glad we met. Let’s catch up in January.']
 };
 const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
-const signature='Yash, President, UCL AI Society';
+const signature='UCL AI Society';
 // "To Priya and team at Acme", then "Hi Priya," above the message.
 const addressee=o=>o.who?'To '+o.who+(o.org?' and team at '+o.org:''):o.org?'To the team at '+o.org:'';
 const hello=o=>!o.note?'':o.who?'Hi '+o.who+',':o.org?'Hi team,':'';
