@@ -16,16 +16,18 @@ function letter(p,photo,o,seconds=6,still=false){
  }
  const ease=t=>{let f=Math.max(0,Math.min(1,t));return f*f*(3-2*f)};
  if(seconds<.58){p.restore();return}
- const shade=p.createLinearGradient(0,height*(tall?.47:.405),0,height);
+ // fold: 0 shows the letter, 1 leaves only the greeting and signature.
+ const f=ease(o.fold||0),shown=1-ease((o.fold||0)*1.8),mix=(a,b)=>a+(b-a)*f;
+ const shade=p.createLinearGradient(0,height*mix(tall?.47:.405,.6),0,height);
  shade.addColorStop(0,'#08091c00');shade.addColorStop(.47,'#09081fb8');shade.addColorStop(.8,'#0d0b20ec');shade.addColorStop(1,'#100d24fa');
  p.globalAlpha=ease((seconds-.58)/.86);
  p.fillStyle=shade;p.fillRect(0,0,720,height);
  p.textAlign='center';p.textBaseline='alphabetic';
  function font(n,italic=false){p.font=(italic?'italic ':'')+n+'px Card,Georgia,serif'}
- function text(s,y,n,col,delay,italic=false,max=640){
- if(!s)return;
+ function text(s,y,n,col,delay,italic=false,max=640,alpha=1){
+ if(!s||!alpha)return;
  font(n,italic);
- let a=ease((seconds-delay)/.72);p.globalAlpha=a;p.fillStyle=col;
+ let a=ease((seconds-delay)/.72);p.globalAlpha=a*alpha;p.fillStyle=col;
  p.shadowColor='#06040cb0';p.shadowBlur=5;p.shadowOffsetY=2;
  p.fillText(s,360,y+17*(1-a),max);
  }
@@ -71,13 +73,14 @@ function letter(p,photo,o,seconds=6,still=false){
  text(full,titleEnd,n,ivory,.76,false,642)
  }else{
  const parts=o.g.split(' '),first=parts.shift(),second=parts.join(' ');
- const large=titleEnd>height*.7;
- text(first,titleEnd-(large?122:100),large?108:90,ivory,.74);
- text(second,titleEnd,large?152:123,gold,.9,true)
+ const big=titleEnd>height*.7?1:0,folded=foot-fSize-(/greet/.test(o.g)?64:46),size=mix(big,1);
+ titleEnd=mix(titleEnd,folded);
+ text(first,titleEnd-100-22*size,90+18*size,ivory,.74);
+ text(second,titleEnd,123+29*size,gold,.9,true)
  }
- who.rows.forEach((l,i)=>text(l,addressed-(who.rows.length-1-i)*who.n*1.05,who.n,gold,1.12,true));
- text(hi,hiAt,note.n,ivory,1.26);
- note.rows.forEach((l,i)=>text(l,notesEnd-(note.rows.length-1-i)*lineH,note.n,ivory,1.26));
+ who.rows.forEach((l,i)=>text(l,addressed-(who.rows.length-1-i)*who.n*1.05,who.n,gold,1.12,true,640,shown));
+ text(hi,hiAt,note.n,ivory,1.26,false,640,shown);
+ note.rows.forEach((l,i)=>text(l,notesEnd-(note.rows.length-1-i)*lineH,note.n,ivory,1.26,false,640,shown));
  // Society mark sits beside the signature.
  const ink=who.rows.length||note.rows.length?'#f1dcbd':ivory,mh=fSize*.96,mw=mh*96/90,gap=fSize*.36;
  font(fSize);

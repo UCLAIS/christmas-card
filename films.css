@@ -31,9 +31,6 @@ input,textarea{font-size:16px;min-width:0;border:0;outline:0}
 .primary{background:var(--ink);color:white}
 .secondary{border:1px solid #c8c0d0}
 #native,#again{font-size:15px;margin:9px auto 0;font-weight:700}
-footer{display:flex;align-items:center;gap:14px;color:#352f48;font-size:13px;line-height:1.31;margin-top:57px}
-footer span{padding-left:14px;border-left:1px solid #cbc6cd}
-footer img{width:103px;object-fit:contain}
 #direct,.field input,.field textarea{display:block;margin-top:8px;width:100%;padding:13px;border:1px solid #cac4d1;background:white;border-radius:10px;font-weight:400;resize:vertical}
 .field input:focus,.field textarea:focus{border-color:var(--ink);outline:1px solid var(--ink)}
 #manual{margin-top:16px}
@@ -85,8 +82,6 @@ summary{padding:16px 0;font-size:15px}
  .message{min-height:49px;padding:0 5px;border:0}
  .actions{margin-top:7px;grid-template-columns:1.58fr 1fr}
  .primary,.secondary{min-height:51px}
- footer{font-size:12px;margin-top:25px;justify-content:center}
- footer img{width:87px}
  .tools{padding:max(13px,env(safe-area-inset-top)) 15px 14px}
  #native{margin:4px auto 0}
 }
@@ -95,7 +90,7 @@ summary{padding:16px 0;font-size:15px}
  dialog:before{content:"";display:block;width:44px;height:4px;background:#d5d0d7;margin:-7px auto 12px;border-radius:4px}
 }
 @media(max-width:360px){.controls{padding:15px 12px}.actions{font-size:15px}.tools button{font-size:13px;padding:0 13px}h2{font-size:32px}}
-@media(max-height:530px) and (orientation:landscape){#editor{display:grid;grid-template-columns:42fr 58fr}.hero{height:100svh;min-height:340px}.portrait{width:100%}.controls{padding:14px}.actions{font-size:14px}header{margin-bottom:10px}h1,footer{display:none}.message{min-height:44px}.tools button{font-size:13px;padding:0 10px}.tools{padding:10px}}
+@media(max-height:530px) and (orientation:landscape){#editor{display:grid;grid-template-columns:42fr 58fr}.hero{height:100svh;min-height:340px}.portrait{width:100%}.controls{padding:14px}.actions{font-size:14px}header{margin-bottom:10px}h1{display:none}.message{min-height:44px}.tools button{font-size:13px;padding:0 10px}.tools{padding:10px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .21s both}@keyframes up{from{transform:translateY(15px);opacity:0}}}
 
 #cinema{background:#100d24;overflow:hidden;isolation:isolate}
@@ -109,3 +104,11 @@ summary{padding:16px 0;font-size:15px}
 #audience button{min-height:44px;padding:0 14px;border:1px solid #cac4d1;border-radius:22px;background:white;font-size:15px}
 #audience button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
 .at{margin-top:10px}
+#fold{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;height:46px;padding:0 16px 0 13px;gap:7px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .4s}
+#fold.ready{opacity:1;pointer-events:auto}
+#fold i{transition:transform .35s}
+#fold[aria-expanded=false] i{transform:rotate(180deg)}
+.compose #fold{right:74px}
+#fold{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff4a;border-radius:23px;background:#141027c7;color:#fff;font-weight:700}
+#fold[hidden]{display:none}
+#fold:focus-visible{outline:3px solid #ffe1a2;outline-offset:2px}

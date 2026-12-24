@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.getElementById(s);
-const icons={images:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 8h.5v.5H15z',play:'M6 4L20 12 6 20Z',pause:'M8 5v14M16 5v14',replay:'M3 11a9 9 0 1 1 2.6 7M3 4v7h7',x:'M5 5l14 14M19 5L5 19',pen:'M4 16L16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M12 20h9',right:'M9 5l7 7-7 7',link:'M9 14l6-6M14 4l1-1a5 5 0 0 1 7 7l-4 4a5 5 0 0 1-6 1M10 20l-1 1a5 5 0 0 1-7-7l4-4a5 5 0 0 1 6-1',down:'M12 2v13M6 10l6 6 6-6M3 15v5h18v-5',share:'M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3',mail:'M2 5h20v14H2ZM2 5l10 8L22 5',check:'M4 12l5 5L20 6',file:'M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h5',movie:'M2 6h13v12H2z M15 10l7-4v12l-7-4Z'};
+const icons={down1:'M6 9l6 6 6-6',images:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 8h.5v.5H15z',play:'M6 4L20 12 6 20Z',pause:'M8 5v14M16 5v14',replay:'M3 11a9 9 0 1 1 2.6 7M3 4v7h7',x:'M5 5l14 14M19 5L5 19',pen:'M4 16L16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M12 20h9',right:'M9 5l7 7-7 7',link:'M9 14l6-6M14 4l1-1a5 5 0 0 1 7 7l-4 4a5 5 0 0 1-6 1M10 20l-1 1a5 5 0 0 1-7-7l4-4a5 5 0 0 1 6-1',down:'M12 2v13M6 10l6 6 6-6M3 15v5h18v-5',share:'M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3',mail:'M2 5h20v14H2ZM2 5l10 8L22 5',check:'M4 12l5 5L20 6',file:'M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h5',movie:'M2 6h13v12H2z M15 10l7-4v12l-7-4Z'};
 function icon(id){return '<svg viewBox="0 0 24 24" fill="'+(id==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
 const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost'};
@@ -73,12 +73,29 @@ function playbackState(){
 }
 function previewFrame(){
  if(cinema.hidden||!media||player.readyState<2)return;
- letter(screen.getContext('2d'),player,media,player.currentTime-(media.intro?3.375:0));
+ const seconds=player.currentTime-(media.intro?3.375:0);
+ if(seconds>1.7||player.ended)$('fold').classList.add('ready');
+ letter(screen.getContext('2d'),player,media,seconds);
 }
+function repaint(){player.readyState>1&&player.currentTime?previewFrame():freeze()}
+// Folding hides the letter and leaves the greeting, so the whole scene can be seen.
+let foldRaf=0;
+function setFold(closed,instant){
+ cancelAnimationFrame(foldRaf);
+ $('fold').setAttribute('aria-expanded',!closed);$('fold').querySelector('span').textContent=closed?'Show message':'Hide message';
+ const from=media.fold||0,to=closed?1:0,start=performance.now();
+ if(instant||prefersStill.matches){media.fold=to;if(!instant)repaint();return}
+ const step=now=>{
+ const t=Math.max(0,Math.min(1,(now-start)/520));media.fold=from+(to-from)*t;repaint();
+ if(t<1)foldRaf=requestAnimationFrame(step)
+ };
+ foldRaf=requestAnimationFrame(step)
+}
+$('fold').onclick=()=>setFold($('fold').getAttribute('aria-expanded')==='true');
 function loop(){previewFrame();if(!player.paused&&!cinema.hidden)raf=requestAnimationFrame(loop)}
 function freeze(){
  cancelAnimationFrame(raf);let id=run;
- poster(key).then(img=>{if(id===run&&player.paused&&!cinema.hidden)letter(screen.getContext('2d'),img,media)})
+ poster(key).then(img=>{if(id===run&&player.paused&&!cinema.hidden){if(prefersStill.matches||player.error)$('fold').classList.add('ready');letter(screen.getContext('2d'),img,media)}})
 }
 function fitScreen(){
  const w=innerWidth,h=innerHeight,k=w<=600&&h>w?Math.max(1.52,Math.min(2.3,h/w)):16/9;
@@ -86,9 +103,10 @@ function fitScreen(){
  if(screen.width!==width||screen.height!==height){screen.width=width;screen.height=height}
  screen.style.width='min(100vw,'+(100/k).toFixed(3)+'dvh)'
 }
-addEventListener('resize',()=>{if(cinema.hidden||!media)return;fitScreen();player.readyState>1&&player.currentTime?previewFrame():freeze()});
+addEventListener('resize',()=>{if(cinema.hidden||!media)return;fitScreen();repaint()});
 async function openCard(){
  const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
+ $('fold').hidden=!(media.note||addressee(media));$('fold').classList.remove('ready');setFold(false,true);
  screen.setAttribute('aria-label',desc(media));screen.getContext('2d').clearRect(0,0,screen.width,screen.height);
  if(edit)$('back').focus({preventScroll:true});
  player.muted=true;player.playsInline=true;
@@ -99,7 +117,7 @@ async function openCard(){
 }
 function closeCard(){
  if(!edit)return;
- run++;cancelAnimationFrame(raf);player.pause();cinema.hidden=true;$('editor').inert=false;
+ run++;cancelAnimationFrame(raf);cancelAnimationFrame(foldRaf);player.pause();cinema.hidden=true;$('editor').inert=false;
  $('preview').focus({preventScroll:true});renderCover()
 }
 function toggle(){

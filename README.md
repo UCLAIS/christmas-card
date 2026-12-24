@@ -19,4 +19,4 @@ From the repository root run `python3 -m http.server 8080` and open [the editor]
 - `titles.js` draws the greeting on the preview and exports. `copy.js` supplies wording and `send.js` encodes GIFs and email drafts.
 - Each scene key has a still and full video in `scenes/`, a preview video in `quick/` and a thumbnail and optional intro video in `reels/`. The films are rendered assets. Their original 3D production files are outside this project.
 
-Names can appear in URLs and server logs. Anyone with the full link can see its contents. Avoid sensitive messages. Font licences are in the two OFL files. Society and Union marks belong to their respective owners.
+Names can appear in URLs and server logs. Anyone with the full link can see its contents. Avoid sensitive messages. Font licences are in the two OFL files. The society mark belongs to its owner.
