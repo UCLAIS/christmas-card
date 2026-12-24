@@ -1,0 +1,16 @@
+const wishes={
+general:['General','Wishing you a restful break and a bright new year.'],
+members:['Members','Thanks for being part of UCL AI Society. See you next term!'],
+crew:['Committee','Thanks for all the work that nobody sees. It means a lot.'],
+builders:['AgentVerse','Thanks for building with us at AgentVerse. Enjoy the break!'],
+speaker:['Speakers','Thank you for making time for our students this year.'],
+partner:['Partners','Thank you for supporting our students. Warm wishes to your team.'],
+friend:['Friends','So glad we met. Let’s catch up in January.']
+};
+const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
+const looks=['paper','tree','quad','frost'];
+const clean=(s,n)=>Array.from((s||'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()).slice(0,n).join('');
+function params(url){
+ let q=url.searchParams,h=new URLSearchParams(url.hash.slice(1)),aud=Object.hasOwn(wishes,q.get('for'))?q.get('for'):'general';
+ return {look:looks.includes(q.get('design'))?q.get('design'):'paper',g:greetings[Number(q.get('g'))]||greetings[0],who:clean(q.get('to'),48),note:h.has('note')?clean(h.get('note'),140):wishes[aud][1],from:clean(h.get('from'),48)||(aud==='friend'?'A friend':'UCL AI Society')}
+}
