@@ -58,10 +58,23 @@ function link(){
 async function copy(){
  let href=link();
  try{await navigator.clipboard.writeText(href)}catch{
- $('manual').hidden=false;$('direct').value=href;$('direct').focus();$('direct').select();notify('Select Copy to share the link.');return
+ openMessages(href);return
  }
  $('copy').querySelector('span').textContent='Link copied';$('copy').querySelector('i').innerHTML=icon('check');
- notify('Copied. Anyone with the link can open the card.');clearTimeout(copyId);copyId=setTimeout(resetLink,3600)
+ openMessages(href);clearTimeout(copyId);copyId=setTimeout(resetLink,3600)
+}
+let draft,kind='chat';
+function openMessages(href){draft=drafts(state(),href);showDraft();openDialog('messages')}
+function showDraft(){
+ const mail=kind==='mail';
+ document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+ $('subjectField').hidden=!mail;$('subject').value=draft.subject;$('body').value=draft[kind];
+ $('copyBody').querySelector('span').textContent='Copy message';
+ $('openApp').querySelector('span').textContent=mail?'Open email':'Open WhatsApp';aim()
+}
+function aim(){
+ const e=encodeURIComponent;
+ $('openApp').href=kind==='mail'?'mailto:?subject='+e(draft.subject)+'&body='+e(draft.mail.replace(/\n/g,'\r\n')):'https://wa.me/?text='+e(draft.chat)
 }
 const player=$('source'),screen=$('screen'),cinema=$('cinema'),prefersStill=matchMedia('(prefers-reduced-motion:reduce)');
 let run=0,raf=0,media,playing=false;
@@ -240,6 +253,12 @@ function editor(){
  }
  $('design').onclick=()=>openDialog('styles');$('preview').onclick=$('cover').onclick=openCard;
  $('words').onclick=()=>openDialog('greetings');
+ document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;showDraft()});
+ $('body').oninput=()=>{draft[kind]=$('body').value;aim()};$('subject').oninput=()=>{draft.subject=$('subject').value;aim()};
+ $('copyBody').onclick=async()=>{
+ try{await navigator.clipboard.writeText(draft[kind]);$('copyBody').querySelector('span').textContent='Message copied'}
+ catch{$('body').focus();$('body').select()}
+ };
  $('copy').onclick=copy;$('native').hidden=!navigator.share;
  $('native').onclick=async()=>{try{await navigator.share({title:state().g,url:link()})}catch(e){if(e.name!=='AbortError')await copy()}};
  for(const id of ['to','org','from','note','ident'])$(id).oninput=()=>{update();if((id==='to'||id==='org')&&matchMedia('(max-width:820px)').matches)requestAnimationFrame(()=>{if($('to').getBoundingClientRect().top>230&&window.visualViewport?.height<500)$('to').scrollIntoView({block:'center'})})};
@@ -261,4 +280,20 @@ function editor(){
  }
  new ResizeObserver(renderCover).observe($('cover'));update();fonts.then(renderCover)
 }
-if(edit)editor();else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}
+// Keeps casual visitors out of the editor. It isn't security: this code is public. Cards open without it.
+const teamHash='d0fab6685adbf83a10e6319ac53004564e265f8524eeed293782c01e15582370';
+async function allowed(){
+ const given=h.get('team');let saved;
+ try{saved=localStorage.getItem('cardTeam')}catch{}
+ for(const key of [given,saved])if(key){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+ if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==teamHash)continue;
+ try{localStorage.setItem('cardTeam',key);if(given)history.replaceState(null,'',location.pathname)}catch{}
+ return true
+ }
+ return false
+}
+if(edit)allowed().catch(()=>false).then(ok=>{
+ if(ok){document.documentElement.classList.remove('locked');editor();return}
+ $('editor').remove();$('gate').hidden=false;addEventListener('hashchange',()=>location.reload())
+});else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}

@@ -14,10 +14,15 @@
 <meta property="og:image" content="https://uclai.co.uk/christmas-card/preview.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="CormorantGaramond_400Regular_Italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="films.css?v=ed5426ac">
-<script>document.documentElement.className=location.pathname.endsWith('studio.html')||!/[?&](card|film|to|g|intro)=/.test(location.search)?'compose':'receive'</script>
+<link rel="stylesheet" href="films.css?v=181faf45">
+<script>document.documentElement.className=location.pathname.endsWith('studio.html')||!/[?&](card|film|to|g|intro)=/.test(location.search)?'compose locked':'receive'</script>
 </head>
 <body>
+<main id="gate" hidden>
+<img src="mark.svg" width="60" height="56" alt="">
+<h1>UCL AI Society cards</h1>
+<p>This page is for the society’s team. If someone sent you a card, open the link in their message.</p>
+</main>
 <main id="editor">
 <section class="hero">
 <div class="portrait">
@@ -84,6 +89,14 @@
 <button id="again">Other formats</button>
 </div>
 </dialog>
+<dialog id="messages" aria-labelledby="mtitle">
+<div class="top"><h2 id="mtitle">Send it</h2><button data-close aria-label="Close"><i data-icon="x"></i></button></div>
+<div id="kinds" role="group" aria-label="Message type"><button data-kind="chat">WhatsApp</button><button data-kind="mail">Email</button></div>
+<label class="field" id="subjectField">Subject<input id="subject" type="text" autocomplete="off"></label>
+<label class="field">Message<textarea id="body" rows="9"></textarea></label>
+<button id="copyBody" class="primary done"><i data-icon="file"></i><span>Copy message</span></button>
+<a id="openApp" class="secondary done" target="_blank" rel="noopener"><i data-icon="share"></i><span></span></a>
+</dialog>
 <div role="status" id="toast" hidden></div>
-<script src="copy.js?v=2045e8b3"></script><script src="send.js?v=9fd973c8"></script><script src="titles.js?v=ffd531e1"></script><script src="films.js?v=4ec62201"></script>
+<script src="copy.js?v=4277336f"></script><script src="send.js?v=9fd973c8"></script><script src="titles.js?v=ffd531e1"></script><script src="films.js?v=a56ff91c"></script>
 </body></html>

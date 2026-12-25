@@ -36,3 +36,13 @@ function params(url){
  let q=url.searchParams,h=new URLSearchParams(url.hash.slice(1)),aud=Object.hasOwn(wishes,q.get('for'))?q.get('for'):'general';
  return {look:looks.includes(q.get('design'))?q.get('design'):'paper',g:greetings[Number(q.get('g'))]||greetings[0],who:clean(q.get('to'),48),note:h.has('note')?clean(h.get('note'),140):wishes[aud][1],from:clean(h.get('from'),48)||(aud==='friend'?'A friend':'UCL AI Society')}
 }
+// The covering messages offered after copying a link.
+function drafts(o,href){
+ const newYear=o.g===greetings[2],name=o.who||(o.org?'team':''),wish=newYear?'Hope you had a lovely break.':'Hope you’re having a lovely festive period.';
+ const gift='Here’s a small token of appreciation for our partnership, from all of us at UCL AI Society:\n\n'+href+'\n\nFeel free to share it with '+(o.org||!o.who?'the':'your')+' team!';
+ return {
+ chat:(name?'Hi '+name+', ':'Hi, ')+o.g+'! '+wish+'\n\n'+gift,
+ mail:(name?'Hi '+name+',':'Hello,')+'\n\n'+o.g+'! '+wish+'\n\n'+gift+'\n\nBest wishes,\n'+o.from+(/AI Society/i.test(o.from)?'':'\nUCL AI Society'),
+ subject:o.g+' from UCL AI Society'
+ }
+}
