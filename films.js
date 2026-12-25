@@ -77,7 +77,7 @@ function aim(){
  $('openApp').href=kind==='mail'?'mailto:?subject='+e(draft.subject)+'&body='+e(draft.mail.replace(/\n/g,'\r\n')):'https://wa.me/?text='+e(draft.chat)
 }
 const player=$('source'),screen=$('screen'),cinema=$('cinema'),prefersStill=matchMedia('(prefers-reduced-motion:reduce)');
-let run=0,raf=0,media,playing=false;
+let run=0,raf=0,media,playing=false,stopped=false;
 function source(o,quality=false){return (o.intro?'reels':quality?'scenes':'quick')+'/'+o.film+'.mp4'}
 function playbackState(){
  let paused=player.paused||player.ended;
@@ -118,7 +118,7 @@ function fitScreen(){
  screen.style.width='min(100vw,'+(100/k).toFixed(3)+'dvh)'
 }
 addEventListener('resize',()=>{if(cinema.hidden||!media)return;fitScreen();repaint()});
-async function openCard(){
+function openCard(){
  const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.dataset.film=media.film;cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
  $('fold').hidden=!(media.note||addressee(media));$('fold').classList.remove('ready');setFold(false,true);
  screen.setAttribute('aria-label',desc(media));screen.getContext('2d').clearRect(0,0,screen.width,screen.height);
@@ -127,15 +127,20 @@ async function openCard(){
  player.src=source(media);player.preload='auto';player.load();
  freeze();playbackState();
  if(prefersStill.matches)return;
- try{await player.play()}catch{if(id===run)freeze()}
+ stopped=false;begin()
 }
+// Phones can refuse to start a video, for example in Low Power Mode or while the page is in the background.
+// Try again when the card is shown or touched, unless the viewer paused it.
+function begin(){const id=run;return player.play().catch(()=>{if(id===run&&player.paused)freeze()})}
+function resume(){if(!cinema.hidden&&media&&!document.hidden&&!prefersStill.matches&&!stopped&&!player.error&&player.paused&&!player.ended)begin()}
 function closeCard(){
  if(!edit)return;
  run++;cancelAnimationFrame(raf);cancelAnimationFrame(foldRaf);player.pause();cinema.hidden=true;$('editor').inert=false;
  $('preview').focus({preventScroll:true});renderCover()
 }
 function toggle(){
- if(!player.paused)return player.pause();
+ stopped=!player.paused;
+ if(stopped)return player.pause();
  if(player.ended)player.currentTime=0;
  player.play().catch(()=>{freeze();notify('Video unavailable. Showing the still card.')})
 }
@@ -143,6 +148,8 @@ player.onplaying=()=>{cancelAnimationFrame(raf);playbackState();loop()};
 player.onpause=player.onended=()=>{playbackState();previewFrame()};
 player.onerror=()=>{freeze();$('play').hidden=true};
 $('back').onclick=closeCard;$('play').onclick=screen.onclick=toggle;
+for(const e of ['visibilitychange','click'])document.addEventListener(e,resume);
+addEventListener('pageshow',resume);
 let activeTask=null,outputUrl=null,exported;
 function cancel(){if(activeTask){activeTask.abort();activeTask=null}}
 function openDialog(id){$(id).showModal();$(id).scrollTop=0}
