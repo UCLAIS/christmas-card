@@ -281,19 +281,28 @@ function editor(){
  new ResizeObserver(renderCover).observe($('cover'));update();fonts.then(renderCover)
 }
 // Keeps casual visitors out of the editor. It isn't security: this code is public. Cards open without it.
-const teamHash='d0fab6685adbf83a10e6319ac53004564e265f8524eeed293782c01e15582370';
-async function allowed(){
+const teamHash='789780ef8db54d8207cede9863138a6aea6bcd3493f528bdb807e1f27029ab29';
+async function matches(key){
+ const code=new TextEncoder(),base=await crypto.subtle.importKey('raw',code.encode(key),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:code.encode('uclai-cards'),iterations:300000},base,256);
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')===teamHash
+}
+async function enter(key){
+ key=(key||'').trim().toLowerCase();
+ if(!key||!await matches(key))return false;
+ try{localStorage.setItem('cardTeam',key)}catch{}
+ $('gate').remove();document.documentElement.classList.remove('locked');editor();return true
+}
+async function gate(){
  const given=h.get('team');let saved;
  try{saved=localStorage.getItem('cardTeam')}catch{}
- for(const key of [given,saved])if(key){
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
- if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==teamHash)continue;
- try{localStorage.setItem('cardTeam',key);if(given)history.replaceState(null,'',location.pathname)}catch{}
- return true
- }
- return false
+ if(given){try{history.replaceState(null,'',location.pathname)}catch{}}
+ for(const key of [given,saved])if(key&&await enter(key).catch(()=>false))return;
+ $('gate').hidden=false;$('pass').focus();
+ $('enter').onsubmit=async e=>{
+ e.preventDefault();$('wrong').textContent='';
+ if(!await enter($('pass').value).catch(()=>false)){$('wrong').textContent='That password isn’t right. Try again.';$('pass').select()}
+ };
+ addEventListener('hashchange',()=>{if($('gate'))location.reload()})
 }
-if(edit)allowed().catch(()=>false).then(ok=>{
- if(ok){document.documentElement.classList.remove('locked');editor();return}
- $('editor').remove();$('gate').hidden=false;addEventListener('hashchange',()=>location.reload())
-});else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}
+if(edit)gate();else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}

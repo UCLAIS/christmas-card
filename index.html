@@ -14,14 +14,21 @@
 <meta property="og:image" content="https://uclai.co.uk/christmas-card/preview.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="CormorantGaramond_400Regular_Italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="films.css?v=181faf45">
+<link rel="stylesheet" href="films.css?v=400ce8ed">
 <script>document.documentElement.className=location.pathname.endsWith('studio.html')||!/[?&](card|film|to|g|intro)=/.test(location.search)?'compose locked':'receive'</script>
 </head>
 <body>
 <main id="gate" hidden>
 <img src="mark.svg" width="60" height="56" alt="">
 <h1>UCL AI Society cards</h1>
-<p>This page is for the society’s team. If someone sent you a card, open the link in their message.</p>
+<p>Enter the team password to make a card.</p>
+<form id="enter">
+<label for="pass">Password</label>
+<input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<button class="primary done">Open</button>
+<p id="wrong" role="alert"></p>
+</form>
+<p class="aside">Been sent a card? Open the link in your message instead.</p>
 </main>
 <main id="editor">
 <section class="hero">
@@ -98,5 +105,5 @@
 <a id="openApp" class="secondary done" target="_blank" rel="noopener"><i data-icon="share"></i><span></span></a>
 </dialog>
 <div role="status" id="toast" hidden></div>
-<script src="copy.js?v=4277336f"></script><script src="send.js?v=9fd973c8"></script><script src="titles.js?v=ffd531e1"></script><script src="films.js?v=a56ff91c"></script>
+<script src="copy.js?v=4277336f"></script><script src="send.js?v=9fd973c8"></script><script src="titles.js?v=ffd531e1"></script><script src="films.js?v=bb916fb1"></script>
 </body></html>

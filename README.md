@@ -6,7 +6,7 @@ A mobile card editor with eight winter scenes. Personalise the name, company, me
 
 From the repository root run `python3 -m http.server 8080` and open [the editor](http://localhost:8080/). No build or API keys are required. For live sharing, serve the repository root on an HTTPS static host. Links use the current host and path. A localhost link only works on your own device.
 
-The editor opens through a private team link, which sets a flag in that browser. Ask the committee for the link. This only keeps casual visitors out, because the code is public. Recipient cards never need it.
+The editor asks for the team password once per browser. Ask the committee for it. This only keeps casual visitors out, because the code is public. Recipient cards never need it.
 
 After changing a script or stylesheet, run `sh stamp.sh`. It updates the version on each file link so browsers load the new copy.
 

@@ -128,3 +128,10 @@ summary{padding:16px 0;font-size:15px}
 #kinds button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #2e203e2e}
 #messages textarea{line-height:1.45}
 #messages .done{margin-top:12px}
+#enter{width:min(300px,82vw);text-align:left}
+#enter label{font-size:15px;font-weight:700}
+#enter input{width:100%;height:52px;margin-top:8px;padding:0 14px;border:1px solid #cac4d1;border-radius:10px;background:white}
+#enter input:focus{border-color:var(--ink);outline:1px solid var(--ink)}
+#enter .done{margin-top:12px}
+#gate #wrong{min-height:1.5em;margin-top:10px;color:#a3223b;font-size:15px}
+#gate .aside{font-size:14px;color:#5d5668}
