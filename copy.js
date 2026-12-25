@@ -10,6 +10,23 @@ friend:['Friends','So glad we met. Let’s catch up in January.']
 const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
 const signature='UCL AI Society';
 const message='Merry Christmas to all who celebrate. We hope your festive season is full of joy, rest and good company. Thank you for being part of our year.';
+// Chat apps cut long links, so a link carries a number for these messages. Only add to the end: sent links rely on the order.
+const known=[
+message,
+'It’s been a pleasure working with you. Merry Christmas to those who celebrate, and we hope your festive season is full of joy, rest and good company. See you in the new year!',
+'It’s been great working with you. Merry Christmas and a happy new year. Looking forward to working with you soon!',
+'Wishing you a restful break and a bright new year.',
+'Thanks for being part of UCL AI Society. See you next term!',
+'Thanks for all the work that nobody sees. It means a lot.',
+'Thanks for building with us at AgentVerse. Enjoy the break!',
+'Thank you for making time for our students this year.',
+'So glad we met. Let’s catch up in January.'
+];
+// Older links held the whole message. If one arrives cut short, put the rest back.
+function mend(note){
+ const cut=note.replace(/[\ufffd%][^ ]*$/,'').trim();
+ return cut.length>19&&!/[.!?]$/.test(cut)&&known.find(m=>m.startsWith(cut))||note
+}
 // "To Priya and team at Acme", then "Hi Priya," above the message.
 const addressee=o=>o.who?'To '+o.who+(o.org?' and team at '+o.org:''):o.org?'To the team at '+o.org:'';
 const hello=o=>!o.note?'':o.who?'Hi '+o.who+',':o.org?'Hi team,':'';

@@ -6,7 +6,7 @@ document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.i
 const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost',duck:'Knitted duck'};
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),edit=document.documentElement.classList.contains('compose');
 let key=Object.hasOwn(films,q.get('film'))?q.get('film'):'campus',g=greetings[Number(q.get('g'))]||greetings[0];
-$('to').value=clean(q.get('to')||h.get('to'),40);$('org').value=clean(h.get('org'),40);$('note').value=h.has('note')||!edit?clean(h.get('note'),180):message;$('from').value=clean(h.get('from'),48)||(edit?signature:'UCL AI Society');$('ident').checked=q.get('intro')==='1';
+$('to').value=clean(q.get('to')||h.get('to'),40);$('org').value=clean(h.get('org'),40);$('note').value=known[Number(h.get('m'))-1]||(h.has('msg')?clean(h.get('msg'),180):h.has('note')||!edit?mend(clean(h.get('note'),180)):message);$('from').value=clean(h.get('from'),48)||(edit?signature:'UCL AI Society');$('ident').checked=q.get('intro')==='1';
 const state=()=>({film:key,g,who:clean($('to').value,40),org:clean($('org').value,40),from:clean($('from').value,48)||'UCL AI Society',note:clean($('note').value,180),intro:$('ident').checked});
 const desc=o=>[o.g,addressee(o),hello(o),o.note,o.from].filter(Boolean).join(' · ');
 const fonts=Promise.all([document.fonts.load('italic 60px Card'),document.fonts.load('60px Card')]).catch(()=>{});
@@ -50,8 +50,9 @@ function link(){
  if(o.org)privatePart.set('org',o.org);
  if(o.g!==greetings[0])p.set('g',greetings.indexOf(o.g));
  if(o.intro)p.set('intro','1');
- if(o.note)privatePart.set('note',o.note);
  if(o.from!=='UCL AI Society')privatePart.set('from',o.from);
+ const m=known.indexOf(o.note)+1;
+ if(m)privatePart.set('m',m);else if(o.note)privatePart.set('msg',o.note);
  u.hash=privatePart.toString();return u.href
 }
 async function copy(){
