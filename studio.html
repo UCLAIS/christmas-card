@@ -14,10 +14,22 @@
 <meta property="og:image" content="https://uclai.co.uk/christmas-card/preview.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="CormorantGaramond_400Regular_Italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="films.css">
-<script>document.documentElement.className=location.pathname.endsWith('studio.html')||!/[?&](card|film|to|g|intro)=/.test(location.search)?'compose':'receive'</script>
+<link rel="stylesheet" href="films.css?v=400ce8ed">
+<script>document.documentElement.className=location.pathname.endsWith('studio.html')||!/[?&](card|film|to|g|intro)=/.test(location.search)?'compose locked':'receive'</script>
 </head>
 <body>
+<main id="gate" hidden>
+<img src="mark.svg" width="60" height="56" alt="">
+<h1>UCL AI Society cards</h1>
+<p>Enter the team password to make a card.</p>
+<form id="enter">
+<label for="pass">Password</label>
+<input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<button class="primary done">Open</button>
+<p id="wrong" role="alert"></p>
+</form>
+<p class="aside">Been sent a card? Open the link in your message instead.</p>
+</main>
 <main id="editor">
 <section class="hero">
 <div class="portrait">
@@ -47,7 +59,7 @@
 <div id="cinema" hidden>
 <canvas id="screen" width="720" height="1280" role="img"></canvas>
 <button id="back" aria-label="Close preview"><i data-icon="x"></i></button>
-<button id="fold" hidden><i data-icon="down1"></i><span>Hide message</span></button>
+<button id="fold" hidden><i data-icon="down1"></i><span>Hide<b> message</b></span></button>
 <button id="play" aria-label="Play"><i data-icon="play"></i></button>
 </div>
 <video id="source" muted playsinline preload="none" aria-hidden="true"></video>
@@ -62,7 +74,7 @@
 <p class="hint" id="alabel">Who is it for?</p>
 <div id="audience" role="group" aria-labelledby="alabel"></div>
 <div id="options"></div>
-<label class="field">Message <small>Starts with “Hi” and their name</small><textarea id="note" rows="4" maxlength="180" placeholder="Write a short message"></textarea></label>
+<label class="field">Message <small>Starts with “Hi” and their name</small><textarea id="note" rows="5" maxlength="180" placeholder="Write a short message"></textarea></label>
 <label class="field">From<input id="from" type="text" maxlength="48" autocomplete="off" value="UCL AI Society" placeholder="UCL AI Society"></label>
 <button data-close class="primary done">Done</button>
 </dialog>
@@ -84,6 +96,14 @@
 <button id="again">Other formats</button>
 </div>
 </dialog>
+<dialog id="messages" aria-labelledby="mtitle">
+<div class="top"><h2 id="mtitle">Send it</h2><button data-close aria-label="Close"><i data-icon="x"></i></button></div>
+<div id="kinds" role="group" aria-label="Message type"><button data-kind="chat">WhatsApp</button><button data-kind="mail">Email</button></div>
+<label class="field" id="subjectField">Subject<input id="subject" type="text" autocomplete="off"></label>
+<label class="field">Message<textarea id="body" rows="9"></textarea></label>
+<button id="copyBody" class="primary done"><i data-icon="file"></i><span>Copy message</span></button>
+<a id="openApp" class="secondary done" target="_blank" rel="noopener"><i data-icon="share"></i><span></span></a>
+</dialog>
 <div role="status" id="toast" hidden></div>
-<script src="copy.js"></script><script src="send.js"></script><script src="titles.js"></script><script src="films.js"></script>
+<script src="copy.js?v=4277336f"></script><script src="send.js?v=9fd973c8"></script><script src="titles.js?v=ffd531e1"></script><script src="films.js?v=e9d1861a"></script>
 </body></html>

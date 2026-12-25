@@ -6,7 +6,7 @@ function letter(p,photo,o,seconds=6,still=false){
  if(!w||!h)return;
  p.save();p.setTransform(W/720,0,0,W/720,0,0);
  // On tall phones the scene keeps its framing and dissolves into the night colour below it.
- const height=720*k,scale=Math.min(Math.max(720/w,height/h),Math.max(720/w*1.13,k<16/9?height/h:0)),tall=h*scale<height-1,v=o.film==='campus'?.32:o.film==='aurora'?.47:.4;
+ const height=720*k,scale=Math.min(Math.max(720/w,height/h),Math.max(720/w*1.13,k<16/9?height/h:0)),tall=h*scale<height-1,v=o.film==='campus'?.32:o.film==='duck'&&!compact?1:o.film==='aurora'?.47:.4;
  if(tall){p.fillStyle='#100d24';p.fillRect(0,0,720,height)}
  p.drawImage(photo,(720-w*scale)*.5,tall?0:(height-h*scale)*v,w*scale,h*scale);
  if(tall){
@@ -75,6 +75,11 @@ function letter(p,photo,o,seconds=6,still=false){
  const parts=o.g.split(' '),first=parts.shift(),second=parts.join(' ');
  const big=titleEnd>height*.7?1:0,folded=foot-fSize-(/greet/.test(o.g)?64:46),size=mix(big,1);
  titleEnd=mix(titleEnd,folded);
+ if(o.film==='duck'){
+ // Ease the lettering down in size when a long message would reach the duck's feet.
+ const feet=(tall?0:(height-h*scale)*v)+h*scale*.545+12,top=titleEnd-100-22*size-(90+18*size)*.66,s=Math.max(.74,Math.min(1,(foot-feet)/(foot-top)));
+ p.translate(360,foot);p.scale(s,s);p.translate(-360,-foot)
+ }
  text(first,titleEnd-100-22*size,90+18*size,ivory,.74);
  text(second,titleEnd,123+29*size,gold,.9,true)
  }

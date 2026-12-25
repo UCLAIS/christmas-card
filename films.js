@@ -3,10 +3,10 @@ const $=s=>document.getElementById(s);
 const icons={down1:'M6 9l6 6 6-6',images:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 8h.5v.5H15z',play:'M6 4L20 12 6 20Z',pause:'M8 5v14M16 5v14',replay:'M3 11a9 9 0 1 1 2.6 7M3 4v7h7',x:'M5 5l14 14M19 5L5 19',pen:'M4 16L16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M12 20h9',right:'M9 5l7 7-7 7',link:'M9 14l6-6M14 4l1-1a5 5 0 0 1 7 7l-4 4a5 5 0 0 1-6 1M10 20l-1 1a5 5 0 0 1-7-7l4-4a5 5 0 0 1 6-1',down:'M12 2v13M6 10l6 6 6-6M3 15v5h18v-5',share:'M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3',mail:'M2 5h20v14H2ZM2 5l10 8L22 5',check:'M4 12l5 5L20 6',file:'M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h5',movie:'M2 6h13v12H2z M15 10l7-4v12l-7-4Z'};
 function icon(id){return '<svg viewBox="0 0 24 24" fill="'+(id==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
-const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost'};
+const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost',duck:'Knitted duck'};
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),edit=document.documentElement.classList.contains('compose');
 let key=Object.hasOwn(films,q.get('film'))?q.get('film'):'campus',g=greetings[Number(q.get('g'))]||greetings[0];
-$('to').value=clean(q.get('to')||h.get('to'),40);$('org').value=clean(h.get('org'),40);$('note').value=h.has('note')||!edit?clean(h.get('note'),180):wishes.partner[1];$('from').value=clean(h.get('from'),48)||(edit?signature:'UCL AI Society');$('ident').checked=q.get('intro')==='1';
+$('to').value=clean(q.get('to')||h.get('to'),40);$('org').value=clean(h.get('org'),40);$('note').value=known[Number(h.get('m'))-1]||(h.has('msg')?clean(h.get('msg'),180):h.has('note')||!edit?mend(clean(h.get('note'),180)):message);$('from').value=clean(h.get('from'),48)||(edit?signature:'UCL AI Society');$('ident').checked=q.get('intro')==='1';
 const state=()=>({film:key,g,who:clean($('to').value,40),org:clean($('org').value,40),from:clean($('from').value,48)||'UCL AI Society',note:clean($('note').value,180),intro:$('ident').checked});
 const desc=o=>[o.g,addressee(o),hello(o),o.note,o.from].filter(Boolean).join(' · ');
 const fonts=Promise.all([document.fonts.load('italic 60px Card'),document.fonts.load('60px Card')]).catch(()=>{});
@@ -50,17 +50,31 @@ function link(){
  if(o.org)privatePart.set('org',o.org);
  if(o.g!==greetings[0])p.set('g',greetings.indexOf(o.g));
  if(o.intro)p.set('intro','1');
- if(o.note)privatePart.set('note',o.note);
  if(o.from!=='UCL AI Society')privatePart.set('from',o.from);
+ const m=known.indexOf(o.note)+1;
+ if(m)privatePart.set('m',m);else if(o.note)privatePart.set('msg',o.note);
  u.hash=privatePart.toString();return u.href
 }
 async function copy(){
  let href=link();
  try{await navigator.clipboard.writeText(href)}catch{
- $('manual').hidden=false;$('direct').value=href;$('direct').focus();$('direct').select();notify('Select Copy to share the link.');return
+ openMessages(href);return
  }
  $('copy').querySelector('span').textContent='Link copied';$('copy').querySelector('i').innerHTML=icon('check');
- notify('Copied. Anyone with the link can open the card.');clearTimeout(copyId);copyId=setTimeout(resetLink,3600)
+ openMessages(href);clearTimeout(copyId);copyId=setTimeout(resetLink,3600)
+}
+let draft,kind='chat';
+function openMessages(href){draft=drafts(state(),href);showDraft();openDialog('messages')}
+function showDraft(){
+ const mail=kind==='mail';
+ document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+ $('subjectField').hidden=!mail;$('subject').value=draft.subject;$('body').value=draft[kind];
+ $('copyBody').querySelector('span').textContent='Copy message';
+ $('openApp').querySelector('span').textContent=mail?'Open email':'Open WhatsApp';aim()
+}
+function aim(){
+ const e=encodeURIComponent;
+ $('openApp').href=kind==='mail'?'mailto:?subject='+e(draft.subject)+'&body='+e(draft.mail.replace(/\n/g,'\r\n')):'https://wa.me/?text='+e(draft.chat)
 }
 const player=$('source'),screen=$('screen'),cinema=$('cinema'),prefersStill=matchMedia('(prefers-reduced-motion:reduce)');
 let run=0,raf=0,media,playing=false,stopped=false;
@@ -82,7 +96,7 @@ function repaint(){player.readyState>1&&player.currentTime?previewFrame():freeze
 let foldRaf=0;
 function setFold(closed,instant){
  cancelAnimationFrame(foldRaf);
- $('fold').setAttribute('aria-expanded',!closed);$('fold').querySelector('span').textContent=closed?'Show message':'Hide message';
+ $('fold').setAttribute('aria-expanded',!closed);$('fold').setAttribute('aria-label',closed?'Show message':'Hide message');$('fold').querySelector('span').innerHTML=(closed?'Show':'Hide')+'<b> message</b>';
  const from=media.fold||0,to=closed?1:0,start=performance.now();
  if(instant||prefersStill.matches){media.fold=to;if(!instant)repaint();return}
  const step=now=>{
@@ -105,7 +119,7 @@ function fitScreen(){
 }
 addEventListener('resize',()=>{if(cinema.hidden||!media)return;fitScreen();repaint()});
 function openCard(){
- const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
+ const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.dataset.film=media.film;cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
  $('fold').hidden=!(media.note||addressee(media));$('fold').classList.remove('ready');setFold(false,true);
  screen.setAttribute('aria-label',desc(media));screen.getContext('2d').clearRect(0,0,screen.width,screen.height);
  if(edit)$('back').focus({preventScroll:true});
@@ -163,7 +177,7 @@ async function exportVideo(o,signal,progress){
  vid.setAttribute('playsinline','');vid.muted=true;vid.preload='auto';vid.className='hiddenMedia';document.body.appendChild(vid);
  try{
  const loaded=waitEvent(vid,'loadeddata',signal);vid.src=source(o,true);vid.load();await loaded;
- const hd=!o.intro&&o.film==='campus',cv=makeCanvas(hd?1080:720,hd?1920:1280),ctx=cv.getContext('2d');
+ const hd=!o.intro&&['campus','duck'].includes(o.film),cv=makeCanvas(hd?1080:720,hd?1920:1280),ctx=cv.getContext('2d');
  const frame=()=>{letter(ctx,vid,o,vid.currentTime-(o.intro?3.375:0));progress(vid.currentTime/vid.duration)};
  frame();stream=cv.captureStream(24);rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:hd?9800000:6200000});
  let parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
@@ -246,6 +260,12 @@ function editor(){
  }
  $('design').onclick=()=>openDialog('styles');$('preview').onclick=$('cover').onclick=openCard;
  $('words').onclick=()=>openDialog('greetings');
+ document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;showDraft()});
+ $('body').oninput=()=>{draft[kind]=$('body').value;aim()};$('subject').oninput=()=>{draft.subject=$('subject').value;aim()};
+ $('copyBody').onclick=async()=>{
+ try{await navigator.clipboard.writeText(draft[kind]);$('copyBody').querySelector('span').textContent='Message copied'}
+ catch{$('body').focus();$('body').select()}
+ };
  $('copy').onclick=copy;$('native').hidden=!navigator.share;
  $('native').onclick=async()=>{try{await navigator.share({title:state().g,url:link()})}catch(e){if(e.name!=='AbortError')await copy()}};
  for(const id of ['to','org','from','note','ident'])$(id).oninput=()=>{update();if((id==='to'||id==='org')&&matchMedia('(max-width:820px)').matches)requestAnimationFrame(()=>{if($('to').getBoundingClientRect().top>230&&window.visualViewport?.height<500)$('to').scrollIntoView({block:'center'})})};
@@ -267,4 +287,29 @@ function editor(){
  }
  new ResizeObserver(renderCover).observe($('cover'));update();fonts.then(renderCover)
 }
-if(edit)editor();else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}
+// Keeps casual visitors out of the editor. It isn't security: this code is public. Cards open without it.
+const teamHash='789780ef8db54d8207cede9863138a6aea6bcd3493f528bdb807e1f27029ab29';
+async function matches(key){
+ const code=new TextEncoder(),base=await crypto.subtle.importKey('raw',code.encode(key),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:code.encode('uclai-cards'),iterations:300000},base,256);
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')===teamHash
+}
+async function enter(key){
+ key=(key||'').trim().toLowerCase();
+ if(!key||!await matches(key))return false;
+ try{localStorage.setItem('cardTeam',key)}catch{}
+ $('gate').remove();document.documentElement.classList.remove('locked');editor();return true
+}
+async function gate(){
+ const given=h.get('team');let saved;
+ try{saved=localStorage.getItem('cardTeam')}catch{}
+ if(given){try{history.replaceState(null,'',location.pathname)}catch{}}
+ for(const key of [given,saved])if(key&&await enter(key).catch(()=>false))return;
+ $('gate').hidden=false;$('pass').focus();
+ $('enter').onsubmit=async e=>{
+ e.preventDefault();$('wrong').textContent='';
+ if(!await enter($('pass').value).catch(()=>false)){$('wrong').textContent='That password isn’t right. Try again.';$('pass').select()}
+ };
+ addEventListener('hashchange',()=>{if($('gate'))location.reload()})
+}
+if(edit)gate();else{document.title=g+' · '+state().from;openCard();addEventListener('hashchange',()=>location.reload())}

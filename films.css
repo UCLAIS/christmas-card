@@ -50,6 +50,7 @@ h2{font-size:38px;margin:0}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 10px}
 #grid button{position:relative;flex-direction:column;font-size:14px;line-height:1.1;gap:8px;justify-content:flex-start}
 #grid button img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:10px}
+#grid [data-k=duck] img{object-position:50% 27%}
 #grid button[aria-pressed=true] img{outline:2px solid var(--ink);outline-offset:2px}
 #grid button[aria-pressed=true]{font-weight:700}
 #grid button[aria-pressed=true]:after{content:"✓";position:absolute;right:6px;top:6px;width:24px;height:24px;line-height:24px;border-radius:50%;background:white}
@@ -112,3 +113,25 @@ summary{padding:16px 0;font-size:15px}
 #fold{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff4a;border-radius:23px;background:#141027c7;color:#fff;font-weight:700}
 #fold[hidden]{display:none}
 #fold:focus-visible{outline:3px solid #ffe1a2;outline-offset:2px}
+#fold b{white-space:pre}
+/* Keep the button clear of the society label on the duck's jumper. */
+@media(max-width:600px){
+ [data-film=duck] #fold b{display:none}
+ .compose [data-film=duck] #fold{right:16px;top:calc(max(16px,env(safe-area-inset-top)) + 58px)}
+}
+.locked #editor{visibility:hidden}
+#gate{min-height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:18px}
+#gate h1{display:block;margin:0;font-size:40px;line-height:1.05}
+#gate p{margin:0;max-width:34ch;line-height:1.5}
+#kinds{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#ece7ef}
+#kinds button{min-height:44px;border-radius:9px;font-weight:700}
+#kinds button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #2e203e2e}
+#messages textarea{line-height:1.45}
+#messages .done{margin-top:12px}
+#enter{width:min(300px,82vw);text-align:left}
+#enter label{font-size:15px;font-weight:700}
+#enter input{width:100%;height:52px;margin-top:8px;padding:0 14px;border:1px solid #cac4d1;border-radius:10px;background:white}
+#enter input:focus{border-color:var(--ink);outline:1px solid var(--ink)}
+#enter .done{margin-top:12px}
+#gate #wrong{min-height:1.5em;margin-top:10px;color:#a3223b;font-size:15px}
+#gate .aside{font-size:14px;color:#5d5668}

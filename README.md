@@ -1,10 +1,14 @@
 # UCL AI Society Christmas cards
 
-A mobile card editor with seven winter scenes. Personalise the name, company, message and signature, then copy the recipient link or export an image, video, animated GIF or email draft.
+A mobile card editor with eight winter scenes. Personalise the name, company, message and signature, then copy the recipient link or export an image, video, animated GIF or email draft.
 
 ## Run locally
 
 From the repository root run `python3 -m http.server 8080` and open [the editor](http://localhost:8080/). No build or API keys are required. For live sharing, serve the repository root on an HTTPS static host. Links use the current host and path. A localhost link only works on your own device.
+
+The editor asks for the team password once per browser. Ask the committee for it. This only keeps casual visitors out, because the code is public. Recipient cards never need it.
+
+After changing a script or stylesheet, run `sh stamp.sh`. It updates the version on each file link so browsers load the new copy.
 
 ## Check a change
 
