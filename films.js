@@ -82,7 +82,7 @@ function repaint(){player.readyState>1&&player.currentTime?previewFrame():freeze
 let foldRaf=0;
 function setFold(closed,instant){
  cancelAnimationFrame(foldRaf);
- $('fold').setAttribute('aria-expanded',!closed);$('fold').querySelector('span').textContent=closed?'Show message':'Hide message';
+ $('fold').setAttribute('aria-expanded',!closed);$('fold').setAttribute('aria-label',closed?'Show message':'Hide message');$('fold').querySelector('span').innerHTML=(closed?'Show':'Hide')+'<b> message</b>';
  const from=media.fold||0,to=closed?1:0,start=performance.now();
  if(instant||prefersStill.matches){media.fold=to;if(!instant)repaint();return}
  const step=now=>{
@@ -105,7 +105,7 @@ function fitScreen(){
 }
 addEventListener('resize',()=>{if(cinema.hidden||!media)return;fitScreen();repaint()});
 async function openCard(){
- const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
+ const id=++run;media=state();cinema.hidden=false;fitScreen();cinema.dataset.film=media.film;cinema.style.setProperty('--still','url(scenes/'+media.film+'.jpg)');$('editor').inert=true;
  $('fold').hidden=!(media.note||addressee(media));$('fold').classList.remove('ready');setFold(false,true);
  screen.setAttribute('aria-label',desc(media));screen.getContext('2d').clearRect(0,0,screen.width,screen.height);
  if(edit)$('back').focus({preventScroll:true});

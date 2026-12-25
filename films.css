@@ -113,3 +113,9 @@ summary{padding:16px 0;font-size:15px}
 #fold{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff4a;border-radius:23px;background:#141027c7;color:#fff;font-weight:700}
 #fold[hidden]{display:none}
 #fold:focus-visible{outline:3px solid #ffe1a2;outline-offset:2px}
+#fold b{white-space:pre}
+/* Keep the button clear of the society label on the duck's jumper. */
+@media(max-width:600px){
+ [data-film=duck] #fold b{display:none}
+ .compose [data-film=duck] #fold{right:16px;top:calc(max(16px,env(safe-area-inset-top)) + 58px)}
+}
