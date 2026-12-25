@@ -9,6 +9,7 @@ friend:['Friends','So glad we met. Let’s catch up in January.']
 };
 const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
 const signature='UCL AI Society';
+const message='Merry Christmas to all who celebrate. We hope your festive season is full of joy, rest and good company. Thank you for being part of our year.';
 // "To Priya and team at Acme", then "Hi Priya," above the message.
 const addressee=o=>o.who?'To '+o.who+(o.org?' and team at '+o.org:''):o.org?'To the team at '+o.org:'';
 const hello=o=>!o.note?'':o.who?'Hi '+o.who+',':o.org?'Hi team,':'';
