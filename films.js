@@ -3,7 +3,7 @@ const $=s=>document.getElementById(s);
 const icons={down1:'M6 9l6 6 6-6',images:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 8h.5v.5H15z',play:'M6 4L20 12 6 20Z',pause:'M8 5v14M16 5v14',replay:'M3 11a9 9 0 1 1 2.6 7M3 4v7h7',x:'M5 5l14 14M19 5L5 19',pen:'M4 16L16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M12 20h9',right:'M9 5l7 7-7 7',link:'M9 14l6-6M14 4l1-1a5 5 0 0 1 7 7l-4 4a5 5 0 0 1-6 1M10 20l-1 1a5 5 0 0 1-7-7l4-4a5 5 0 0 1 6-1',down:'M12 2v13M6 10l6 6 6-6M3 15v5h18v-5',share:'M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3',mail:'M2 5h20v14H2ZM2 5l10 8L22 5',check:'M4 12l5 5L20 6',file:'M6 2h8l5 5v15H6zM14 2v6h5M9 13h7M9 17h5',movie:'M2 6h13v12H2z M15 10l7-4v12l-7-4Z'};
 function icon(id){return '<svg viewBox="0 0 24 24" fill="'+(id==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
-const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost'};
+const films={campus:'The Quad',market:'Market lights',express:'Last train',orrery:'Clockwork',aurora:'Sky whale',ribbon:'Gold ribbon',ice:'First frost',duck:'Knitted duck'};
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),edit=document.documentElement.classList.contains('compose');
 let key=Object.hasOwn(films,q.get('film'))?q.get('film'):'campus',g=greetings[Number(q.get('g'))]||greetings[0];
 $('to').value=clean(q.get('to')||h.get('to'),40);$('org').value=clean(h.get('org'),40);$('note').value=h.has('note')||!edit?clean(h.get('note'),180):wishes.partner[1];$('from').value=clean(h.get('from'),48)||(edit?signature:'UCL AI Society');$('ident').checked=q.get('intro')==='1';
@@ -156,7 +156,7 @@ async function exportVideo(o,signal,progress){
  vid.setAttribute('playsinline','');vid.muted=true;vid.preload='auto';vid.className='hiddenMedia';document.body.appendChild(vid);
  try{
  const loaded=waitEvent(vid,'loadeddata',signal);vid.src=source(o,true);vid.load();await loaded;
- const hd=!o.intro&&o.film==='campus',cv=makeCanvas(hd?1080:720,hd?1920:1280),ctx=cv.getContext('2d');
+ const hd=!o.intro&&['campus','duck'].includes(o.film),cv=makeCanvas(hd?1080:720,hd?1920:1280),ctx=cv.getContext('2d');
  const frame=()=>{letter(ctx,vid,o,vid.currentTime-(o.intro?3.375:0));progress(vid.currentTime/vid.duration)};
  frame();stream=cv.captureStream(24);rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:hd?9800000:6200000});
  let parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
