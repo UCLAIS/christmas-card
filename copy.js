@@ -4,7 +4,7 @@ members:['Members','Thanks for being part of UCL AI Society. See you next term!'
 crew:['Committee','Thanks for all the work that nobody sees. It means a lot.'],
 builders:['AgentVerse','Thanks for building with us at AgentVerse. Enjoy the break!'],
 speaker:['Speakers','Thank you for making time for our students this year.'],
-partner:['Partners','It’s been great working with you. Merry Christmas and a happy new year. Looking forward to working with you soon!'],
+partner:['Partners','It’s been a pleasure working with you. Merry Christmas to those who celebrate, and we hope your festive season is full of joy, rest and good company. See you in the new year!'],
 friend:['Friends','So glad we met. Let’s catch up in January.']
 };
 const greetings=['Merry Christmas','Season’s greetings','Happy New Year'];
